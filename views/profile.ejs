@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexus - Profile</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-50 text-gray-800 font-inter">
+
+  <!-- Navigation Bar -->
+  <nav class="bg-white border-b border-gray-200">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
+      <a href="/" class="text-xl font-semibold text-gray-900">Nexus</a>
+
+      <!-- Profile Dropdown -->
+      <!-- Profile Dropdown -->
+<div class="relative">
+  <button id="profileBtn" class="flex items-center space-x-2 focus:outline-none">
+    <% if (user.profilePhoto && user.profilePhoto !== 'default.png') { %>
+      <img src="/images/uploads/<%= user.profilePhoto %>" class="w-8 h-8 rounded-full object-cover" alt="Profile">
+    <% } else { %>
+      <div class="w-8 h-8 bg-gray-800 rounded-full flex items-center justify-center text-white font-semibold">
+        <%= user.username.charAt(0).toUpperCase() %>
+      </div>
+    <% } %>
+    <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+    </svg>
+  </button>
+        <!-- Dropdown -->
+        <div id="profileDropdown" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-md py-2 z-50">
+          <div class="px-4 py-2 border-b border-gray-100">
+            <!-- Profile Photo Display -->
+            <% if (user.profilePhoto) { %>
+              <img src="/images/uploads/<%= user.profilePhoto %>" class="w-16 h-16 rounded-full mx-auto mb-2"
+                alt="Profile">
+              <% } else { %>
+                <div
+                  class="w-16 h-16 bg-gray-800 rounded-full flex items-center justify-center text-white font-semibold mx-auto mb-2">
+                  <%= user.username.charAt(0).toUpperCase() %>
+                </div>
+                <% } %>
+
+                  <p class="text-sm font-medium">
+                    <%= user.name %>
+                  </p>
+                  <p class="text-xs text-gray-500">
+                    <%= user.email %>
+                  </p>
+          </div>
+
+          <!-- Upload Profile Photo Form -->
+          <div class="px-4 py-2">
+            <form action="/upload-profile-photo" method="post" enctype="multipart/form-data" class="mb-2">
+              <input type="file" name="profilePhoto" accept="image/*" class="text-xs mb-2">
+              <button type="submit" class="w-full bg-blue-500 text-white py-1 px-2 rounded text-xs hover:bg-blue-600">
+                Upload Photo
+              </button>
+            </form>
+          </div>
+
+          <div class="px-4 py-2 text-sm space-y-1">
+            <p><strong>Username:</strong>
+              <%= user.username %>
+            </p>
+            <p><strong>Age:</strong>
+              <%= user.age %>
+            </p>
+          </div>
+
+          <div class="border-t border-gray-100">
+            <a href="/logout" class="block px-4 py-2 text-sm text-red-500 hover:bg-gray-50">Logout</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="max-w-2xl mx-auto px-6 py-10">
+    <section class="bg-white p-6 rounded-xl shadow-sm">
+      <h2 class="text-lg font-semibold mb-4">Create a Post</h2>
+
+      <form action="/post" method="post">
+        <textarea name="content" placeholder="What's on your mind?"
+          class="w-full p-4 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-gray-400 text-sm resize-none mb-4 h-32"></textarea>
+        <button type="submit"
+          class="w-full bg-gray-900 text-white py-2.5 rounded-lg hover:bg-gray-800 transition-colors text-sm font-medium">Post</button>
+      </form>
+    </section>
+
+    <!-- Posts Section -->
+    <!-- Posts Section -->
+    <section class="mt-8 space-y-4">
+      <% if (user.posts && user.posts.length> 0) { %>
+        <% user.posts.forEach(function(post) { %>
+          <div class="bg-white p-5 rounded-lg shadow-sm hover:shadow-md transition-all">
+            <div class="flex justify-between items-center mb-2">
+              <h4 class="font-semibold text-blue-500">
+                <%= user.username %>
+              </h4>
+              <span class="text-xs text-gray-500">
+                <%= new Date(post.date).toLocaleDateString() %>
+              </span>
+            </div>
+            <p class="text-sm text-gray-700 mb-3">
+              <%= post.content %>
+            </p>
+            <div class="flex justify-end space-x-4 text-sm">
+              <form action="/like/<%= post._id %>" method="post" class="inline">
+                <button type="submit" class="text-gray-600 hover:text-gray-900">
+                  <%= (post.likes && post.likes.includes(user._id)) ? 'Unlike' : 'Like' %>
+                    (<%= post.likes ? post.likes.length : 0 %>)
+                </button>
+              </form>
+              <a href="/edit/<%= post._id %>" class="text-blue-500 hover:text-blue-600">Edit</a>
+              <form action="/delete/<%= post._id %>" method="post" class="inline">
+                <button type="submit" class="text-red-500 hover:text-red-600">Delete</button>
+              </form>
+            </div>
+          </div>
+          <% }); %>
+            <% } else { %>
+              <div class="bg-white p-5 rounded-lg shadow-sm text-center text-gray-500">
+                <p>No posts yet. Create your first post!</p>
+              </div>
+              <% } %>
+    </section>
+  </main>
+
+  <!-- JavaScript for Dropdown -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const profileBtn = document.getElementById('profileBtn');
+      const profileDropdown = document.getElementById('profileDropdown');
+
+      profileBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        profileDropdown.classList.toggle('hidden');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!profileBtn.contains(e.target) && !profileDropdown.contains(e.target)) {
+          profileDropdown.classList.add('hidden');
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') profileDropdown.classList.add('hidden');
+      });
+    });
+  </script>
+
+</body>
+
+</html>

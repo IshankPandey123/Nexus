@@ -1,0 +1,21 @@
+{
+  "name": "nexus-social-app",
+  "version": "1.0.0",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": ["social-media", "web-app", "express", "mongodb", "nodejs"],
+  "author": "",
+  "license": "ISC",
+  "description": "Nexus - A modern social media web application built with Node.js, Express, and MongoDB. Features user authentication, profile management, post creation, and interactive feed.",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "ejs": "^3.1.10",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.19.2",
+    "multer": "^2.0.2"
+  }
+}
